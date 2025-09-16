@@ -1185,19 +1185,27 @@ What would you like to research today?"""
             result = invoke_workflow_with_tracing(initial_state, config)
 
             # Extract the final response from the workflow result
-            if result.get("messages"):
-                # Get the last message from the workflow
+            # Prioritize actual content (report + evaluation) over status messages
+            if result.get("report") and result.get("evaluation"):
+                # Combine the report and evaluation for display
+                combined_output = f"{result['report']}\n\n---\n\n{result['evaluation']}"
+                return combined_output
+            elif result.get("report"):
+                # If we have a report, return it
+                return result["report"]
+            elif result.get("evaluation"):
+                # If we have an evaluation, return it
+                return result["evaluation"]
+            elif result.get("error_message"):
+                # If there's an error, return it
+                return f"❌ **Error**: {result['error_message']}"
+            elif result.get("messages"):
+                # Get the last message from the workflow as fallback
                 last_message = result["messages"][-1]
                 if hasattr(last_message, "content"):
                     return last_message.content
                 else:
                     return str(last_message)
-            elif result.get("report"):
-                # If we have a report, return it
-                return result["report"]
-            elif result.get("error_message"):
-                # If there's an error, return it
-                return f"❌ **Error**: {result['error_message']}"
             else:
                 # Fallback response
                 return "✅ Request processed successfully"
