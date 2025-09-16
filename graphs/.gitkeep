@@ -1,0 +1,4 @@
+# This file ensures the graphs/ folder is tracked in git
+# Graph visualization files are generated automatically and ignored via .gitignore
+# Use: python visualize_graph.py --save to generate all graph formats
+# Use: python visualize_graph.py --save --graph-name <graph-name> to generate a specific graph

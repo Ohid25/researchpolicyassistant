@@ -82,8 +82,5 @@ venv.bak/
 # Streamlit
 .streamlit/secrets.toml
 
-# Generated graph visualizations
-graphs/
-
 # Others
 .DS_Store

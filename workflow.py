@@ -33,7 +33,7 @@ def ensure_graphs_folder():
     return graphs_dir
 
 
-def route_after_safety(state: AgentState) -> Literal["research", "evaluator", "conversation", END]:
+def route_after_safety(state: AgentState) -> Literal["research", "conversation", END]:
     """Route after safety check based on security validation."""
     if not state.get("security_check_passed", False):
         print("🚫 Routing - Security check failed, ending workflow")
@@ -43,7 +43,7 @@ def route_after_safety(state: AgentState) -> Literal["research", "evaluator", "c
     user_input = state.get("user_input", "").lower()
     print(f"🔀 Routing - user_input: '{user_input}'")
 
-    # Research indicators
+    # Research indicators (including evaluation keywords since they now trigger research+evaluation)
     research_keywords = [
         "policy",
         "strategy",
@@ -66,15 +66,6 @@ def route_after_safety(state: AgentState) -> Literal["research", "evaluator", "c
         "write",
         "produce",
     ]
-
-    # Evaluation indicators (user-directed)
-    evaluation_keywords = [
-        "evaluate",
-        "evaluation", 
-        "assess",
-        "quality",
-        "review"
-    ]
     
     # Conversation indicators
     conversation_keywords = [
@@ -90,11 +81,8 @@ def route_after_safety(state: AgentState) -> Literal["research", "evaluator", "c
     ]
 
     if any(keyword in user_input for keyword in research_keywords):
-        print("🔍 Routing - Detected research request")
+        print("🔍 Routing - Detected research request (will auto-evaluate after)")
         return "research"
-    elif any(keyword in user_input for keyword in evaluation_keywords):
-        print("📊 Routing - Detected evaluation request")
-        return "evaluator"
     elif any(keyword in user_input for keyword in conversation_keywords):
         print("💬 Routing - Detected conversation request")
         return "conversation"
@@ -103,16 +91,16 @@ def route_after_safety(state: AgentState) -> Literal["research", "evaluator", "c
         return "conversation"  # Default to conversation for unclear requests
 
 
-def route_after_research(state: AgentState) -> Literal[END]:
-    """Route after research - always end, evaluation is user-directed."""
+def route_after_research(state: AgentState) -> Literal["evaluator", END]:
+    """Route after research - automatically go to evaluation if successful."""
     research_status = state.get("research_status", "")
     
     if research_status == "completed":
-        print("✅ Research completed - ending workflow (evaluation is user-directed)")
+        print("✅ Research completed - automatically routing to evaluation")
+        return "evaluator"
     else:
         print("❌ Research failed - ending workflow")
-    
-    return END
+        return END
 
 
 def build_policy_research_graph():
@@ -131,21 +119,20 @@ def build_policy_research_graph():
     # Define the workflow edges
     builder.add_edge(START, "safety_check")
 
-    # Conditional routing after safety check
+    # Conditional routing after safety check  
     builder.add_conditional_edges(
         "safety_check",
         route_after_safety,
         {
             "research": "research", 
-            "evaluator": "evaluator",
             "conversation": "conversation", 
             END: END
         },
     )
 
-    # Research always ends (no automatic evaluation)
+    # Research routes to evaluation if successful
     builder.add_conditional_edges(
-        "research", route_after_research, {END: END}
+        "research", route_after_research, {"evaluator": "evaluator", END: END}
     )
 
     # End after evaluation or conversation
@@ -190,8 +177,8 @@ def save_ascii_diagram(filename: str = "workflow_ascii.txt"):
 
 def get_ascii_diagram():
     """Get the ASCII diagram as a string."""
-    return """🏛️ Policy Advisor Research Assistant - LangGraph Workflow
-═══════════════════════════════════════════════════════════
+    return """🏛️ Policy Advisor Research Assistant - LangGraph Workflow (Auto-Evaluation)
+═══════════════════════════════════════════════════════════════════════
 
                            ┌─────────────┐
                            │    START    │
@@ -207,76 +194,146 @@ def get_ascii_diagram():
                         │ • Security logging  │
                         └──────────┬──────────┘
                                    │
-                ┌──────────────────┼──────────────────┐
-                │                  │                  │
-                ▼                  ▼                  ▼
-        ┌───────────────┐  ┌───────────────┐  ┌─────────────┐
-        │   RESEARCH    │  │  EVALUATOR    │  │CONVERSATION │
-        │ 🔍 Researcher │  │ 📊 Quality    │  │💬 Assistant │
-        │               │  │               │  │             │
-        │ • Gov search  │  │ • AI assess   │  │ • Help      │
-        │ • External    │  │ • Scoring     │  │ • Updates   │
-        │ • AI report   │  │ • Feedback    │  │ • Q&A       │
-        └───────┬───────┘  └───────┬───────┘  └──────┬──────┘
-                │                  │                  │
-                ▼                  ▼                  ▼
-        ┌───────────────┐  ┌───────────────┐  ┌─────────────┐
-        │      END      │  │      END      │  │     END     │
-        │               │  │               │  │             │
-        └───────────────┘  └───────────────┘  └─────────────┘
+                    ┌──────────────┼──────────────┐
+                    │              │              │
+                    ▼              ▼              ▼
+            ┌───────────────┐  ┌───────────────┐
+            │   RESEARCH    │  │CONVERSATION │
+            │ 🔍 Researcher │  │💬 Assistant │
+            │               │  │             │
+            │ • Gov search  │  │ • Help      │
+            │ • External    │  │ • Updates   │
+            │ • AI report   │  │ • Q&A       │
+            │ • Save file   │  │ • Guidance  │
+            └───────┬───────┘  └──────┬──────┘
+                    │                        │
+                    ▼ ✅ SUCCESS           ▼
+            ┌───────────────┐            ┌─────────────┐
+            │  EVALUATOR    │            │     END     │
+            │ 📊 AUTO Quality │            │             │
+            │               │            └─────────────┘
+            │ • Uses fresh  │
+            │   report      │
+            │ • AI scoring  │
+            │ • Feedback    │
+            └───────┬───────┘
+                    │
+                    ▼
+            ┌───────────────┐
+            │      END      │
+            │ (Report+Eval)│
+            └───────────────┘
 
-🔄 WORKFLOW LOGIC:
-═══════════════════
+🔄 SIMPLIFIED WORKFLOW LOGIC (Auto-Evaluation):
+══════════════════════════════════════════════
 
 1. 🛡️  SAFETY_CHECK (Always First)
    ├─ ❌ Security Threat → END (Block Request)
-   ├─ ✅ Research Request → RESEARCH → END
-   ├─ ✅ Evaluation Request → EVALUATOR → END
-   └─ ✅ Conversation Request → CONVERSATION → END
+   ├─ ✅ Research Keywords → RESEARCH → AUTO-EVALUATOR → END
+   └─ ✅ Conversation Keywords → CONVERSATION → END
 
-2. 🔍 RESEARCH (Policy Research)
-   └─ Always → END (User-directed evaluation)
+2. 🔍 RESEARCH (Report Generation) ⭐ AUTOMATIC CHAIN ⭐
+   ├─ Triggers on: "generate", "research", "policy", "strategy", "government", etc.
+   ├─ Creates NEW report from scratch
+   ├─ Searches .gov.uk + external sources
+   ├─ Generates comprehensive AI report
+   ├─ Saves to file + prints to console
+   └─ SUCCESS → Automatically routes to EVALUATOR
 
-3. 📊 EVALUATOR (Quality Assessment - User Directed)
+3. 📊 EVALUATOR (Automatic Quality Assessment) ⭐ AUTO-TRIGGERED ⭐
+   ├─ ⚙️ AUTOMATICALLY triggered after successful research
+   ├─ Uses FRESH report from research node (not app_state)
+   ├─ Provides AI quality scoring and detailed feedback
+   ├─ Evaluates: Structure, Content, Sources, Writing Quality
+   ├─ Returns combined Report + Evaluation to user
+   └─ Always → END (complete workflow)
+
+4. 💬 CONVERSATION (Help/Updates/Questions)
+   ├─ Triggers on: "help", "update", "modify", "what can you do"
+   ├─ Handles general assistance and guidance
    └─ Always → END
 
-4. 💬 CONVERSATION (Help/Updates)
-   └─ Always → END
-
-📊 NODE DETAILS:
-═══════════════
+📊 DETAILED NODE BEHAVIOR (Auto-Evaluation Model):
+════════════════════════════════════════════════
 
 🛡️  SAFETY_CHECK:
    • Validates user input for security threats
    • Detects prompt injection, malicious content
-   • Routes to appropriate workflow branch
+   • Routes to RESEARCH (auto-evaluation) or CONVERSATION
+   • Simplified routing: No separate evaluation paths
 
-🔍 RESEARCH:
-   • Searches .gov.uk websites for policy info
-   • Scrapes external sources if requested
-   • Generates AI-powered policy reports
+🔍 RESEARCH NODE (Chain Initiator):
+   • Searches .gov.uk websites for policy information
+   • Scrapes external sources for comprehensive analysis
+   • Uses Gemini Pro AI to generate detailed reports
+   • Saves reports to timestamped files in reports/ folder
+   • Prints complete report to console for immediate viewing
+   • ⚙️ AUTOMATICALLY chains to EVALUATOR on success
+   • Updates workflow state with fresh report for evaluation
 
-📊 EVALUATOR (User-Directed):
-   • Triggered only when user requests evaluation
-   • Assesses report quality using AI
-   • Provides detailed scoring and feedback
-   • Suggests improvements and recommendations
+📊 EVALUATOR NODE (Auto-Chain Target) ⭐ NEW BEHAVIOR ⭐:
+   ✅ NEW: Automatically triggered after research success
+   ✅ NEW: Uses fresh report from research node in same workflow
+   ✅ NEW: No user action required - completely automatic
+   ✅ NEW: Returns combined report + evaluation output
+   ❌ OLD: No longer triggered by user "evaluate" commands
+   ❌ OLD: No longer uses app_state report from previous sessions
+   
+   Process:
+   1. Receives fresh report + topic from research node
+   2. Uses Gemini Flash AI for efficient quality assessment
+   3. Provides detailed scoring (Structure, Content, Sources, Writing)
+   4. Returns evaluation with actionable recommendations
+   5. Combined with research report for single user response
 
-💬 CONVERSATION:
+💬 CONVERSATION NODE:
    • Handles help requests and general queries
-   • Updates existing reports based on user input
-   • Provides conversational assistance
+   • Provides guidance on using the system
+   • Can answer questions about policy topics
+   • Independent workflow path (no chaining)
 
-🚀 FEATURES:
-═══════════
+🎯 WORKFLOW TRIGGER EXAMPLES (Simplified):
+═════════════════════════════════════════════
 
-• Multi-agent coordination with user-directed evaluation
-• Conditional routing logic based on user intent
-• Security-first approach with comprehensive validation
-• Independent agent execution (no automatic chaining)
-• State management across nodes
-• British English policy focus
-"""
+✅ THESE TRIGGER RESEARCH → AUTO-EVALUATION CHAIN:
+   • "Generate a report on NHS policy"
+   • "Research UK housing strategy"
+   • "Create analysis of climate policy"
+   • "Policy report on digital transformation"
+   • "Analyse government education strategy"
+   • "Study Brexit impact on economy"
+   • "Write report on transport infrastructure"
+   
+   ➡️ Result: Report + Automatic Quality Evaluation
+
+✅ THESE TRIGGER CONVERSATION NODE:
+   • "Help me use this system"
+   • "What can you do?"
+   • "How does this work?"
+   • "Update my settings"
+   • "Modify the interface"
+   
+   ➡️ Result: Direct assistance and guidance
+
+❌ NO LONGER SUPPORTED (Automatic Now):
+   • "Evaluate this report" → Now automatic after research
+   • "Assess report quality" → Included in research response
+   • "Review last report" → No separate evaluation needed
+
+🚀 KEY FEATURES (Auto-Evaluation Model):
+══════════════════════════════════════
+
+• 🔄 Simplified multi-agent coordination with automatic chaining
+• 🎯 Streamlined routing: Research or Conversation (no manual evaluation)
+• 🛡️ Security-first approach with comprehensive validation
+• ⚙️ ⭐ AUTOMATIC Research → Evaluation chaining (no user intervention)
+• 📝 State management within single workflow execution
+• 🇬🇧 British English policy focus throughout
+• 💾 Automatic report saving and console output
+• 📊 ⭐ INTEGRATED evaluation in every research response
+• 🖥️ Real-time status feedback in Gradio interface
+• 🚀 Single-request complete workflow (Report + Quality Assessment)
+• 📱 Simplified user experience (no separate evaluation button)"""
 
 
 def print_graph_ascii():
@@ -296,8 +353,19 @@ def print_graph_stats():
     print("• Conditional Edges: 2 (after safety_check, after research)")
     print("• Direct Edges: 3 (START→safety_check, evaluator→END, conversation→END)")
     print("• Security Layer: ✅ Always active")
-    print("• Multi-path Routing: ✅ Research vs Conversation")
+    print("• Streamlined Routing: ✅ Research (auto-evaluation) vs Conversation")
+    print("• Auto-Evaluation: ✅ Automatic chaining Research → Evaluator")
+    print("• State Management: ✅ Fresh report passed within single workflow")
     print("• Error Handling: ✅ Built-in at each node")
+    print("• User Experience: ✅ Single request = Report + Evaluation")
+    
+    print("\n🎯 ROUTING BEHAVIOR (Simplified):")
+    print("═══════════════════════════════════")
+    print("• Research Chain: generate, research, policy, strategy, government")
+    print("• Conversation Only: help, update, modify, what can you do")
+    print("• Auto-Evaluation: ⚙️ Triggers automatically after research success")
+    print("• No Manual Evaluation: ❌ evaluate, assess, quality (now automatic)")
+    print("• Chained Execution: Research → Evaluator → Combined Output")
 
 
 def generate_mermaid_diagram(
@@ -416,23 +484,23 @@ def create_graphs_readme():
         # Ensure graphs directory exists
         graphs_dir = ensure_graphs_folder()
 
-        readme_content = """# LangGraph Workflow Visualizations
+        readme_content = '''# LangGraph Workflow Visualizations
 
-This folder contains various visualizations of the Policy Advisor Research Assistant's LangGraph workflow.
+This folder contains various visualizations of the Policy Advisor Research Assistant LangGraph workflow.
 
 ## File Types
 
-### 📊 PNG Images (*.png)
+### PNG Images (*.png)
 - **workflow_graph.png** - Visual flowchart diagram of the multi-agent workflow
-- Generated using LangGraph's built-in Mermaid PNG export
+- Generated using LangGraph built-in Mermaid PNG export
 - Best for documentation, presentations, and visual reference
 
-### 🔄 Mermaid Diagrams (*.mmd)
+### Mermaid Diagrams (*.mmd)
 - **workflow_diagram.mmd** - Mermaid flowchart code
 - Can be used in documentation systems that support Mermaid
 - Compatible with GitHub, GitLab, and many documentation platforms
 
-### 🎨 ASCII Diagrams (*.txt)
+### ASCII Diagrams (*.txt)
 - **workflow_ascii.txt** - Terminal-friendly ASCII art representation
 - Includes detailed workflow logic and node descriptions
 - Perfect for terminal viewing and text-based documentation
@@ -441,10 +509,18 @@ This folder contains various visualizations of the Policy Advisor Research Assis
 
 The LangGraph workflow consists of 4 main nodes:
 
-1. **🛡️ SAFETY_CHECK** - Security validation and threat detection
-2. **🔍 RESEARCH** - Policy research from .gov.uk and external sources
-3. **📊 EVALUATOR** - AI-powered report quality assessment  
-4. **💬 CONVERSATION** - Help, updates, and conversational assistance
+1. **SAFETY_CHECK** - Security validation and threat detection
+2. **RESEARCH** - Policy research from .gov.uk and external sources
+3. **EVALUATOR** - AI-powered report quality assessment (uses existing reports)
+4. **CONVERSATION** - Help, updates, and conversational assistance
+
+## Key Behavior: Evaluator Node
+
+The EVALUATOR node is designed to:
+- Use existing reports from previous research sessions
+- NOT generate new research or reports
+- Provide quality assessment and scoring
+- Trigger only on evaluation-specific keywords
 
 ## Regenerating Files
 
@@ -462,9 +538,8 @@ python visualize_graph.py --ascii --save
 
 ## Integration
 
-These visualizations are automatically generated by the Policy Advisor Research Assistant's workflow system and represent the current state of the multi-agent LangGraph implementation.
-"""
-
+These visualizations represent the current state of the multi-agent LangGraph implementation.
+'''
         readme_path = graphs_dir / "README.md"
         with open(readme_path, "w", encoding="utf-8") as f:
             f.write(readme_content)

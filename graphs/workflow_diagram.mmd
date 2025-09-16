@@ -1,0 +1,23 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	safety_check(safety_check)
+	research(research)
+	evaluator(evaluator)
+	conversation(conversation)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> safety_check;
+	research -.-> __end__;
+	research -.-> evaluator;
+	safety_check -.-> __end__;
+	safety_check -.-> conversation;
+	safety_check -.-> research;
+	conversation --> __end__;
+	evaluator --> __end__;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc
