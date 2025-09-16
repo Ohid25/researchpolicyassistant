@@ -1,0 +1,87 @@
+{
+  "report_id": "education_technology_in_uk_schools_20250916_231100",
+  "title": "The State of Education Technology in UK Schools",
+  "topic": "Education technology in UK schools",
+  "created_at": "2025-09-16T23:11:00.133326",
+  "last_modified": "2025-09-16T23:11:00.133326",
+  "version": 1,
+  "word_count": 1249,
+  "character_count": 9737,
+  "sources": [
+    {
+      "title": "  Technology in schools survey report: 2022 to 2023 - GOV.UK\n",
+      "url": "https://www.gov.uk/government/publications/technology-in-schools-survey-report-2022-to-2023",
+      "type": "government"
+    },
+    {
+      "title": "  Using technology in education - GOV.UK\n",
+      "url": "https://www.gov.uk/government/collections/using-technology-in-education",
+      "type": "government"
+    },
+    {
+      "title": "AI in schools and colleges: what you need to know – The Education Hub",
+      "url": "https://educationhub.blog.gov.uk/2025/06/artificial-intelligence-in-schools-everything-you-need-to-know/",
+      "type": "government"
+    },
+    {
+      "title": "No child left behind in plans to narrow the digital divide in education - GOV.UK",
+      "url": "https://www.gov.uk/government/news/no-child-left-behind-in-plans-to-narrow-the-digital-divide-in-education",
+      "type": "government"
+    },
+    {
+      "title": "  Implementation of education technology in schools and colleges - GOV.UK\n",
+      "url": "https://www.gov.uk/government/publications/implementation-of-education-technology-schools-and-colleges",
+      "type": "government"
+    },
+    {
+      "title": "AI in education: how schools and further education colleges are making it work - GOV.UK",
+      "url": "https://www.gov.uk/government/news/ai-in-education-how-schools-and-further-education-colleges-are-making-it-work",
+      "type": "government"
+    },
+    {
+      "title": "Education Secretary outlines plans to modernise education sector - GOV.UK",
+      "url": "https://www.gov.uk/government/news/education-secretary-outlines-plans-to-modernise-education-sector",
+      "type": "government"
+    },
+    {
+      "title": "How we’re breaking down the digital divide in schools – The Education Hub",
+      "url": "https://educationhub.blog.gov.uk/2025/03/breaking-down-the-digital-divide-in-schools-what-you-need-to-know/",
+      "type": "government"
+    },
+    {
+      "title": "\n      Generative artificial intelligence (AI) in education - GOV.UK\n  ",
+      "url": "https://www.gov.uk/government/publications/generative-artificial-intelligence-in-education/generative-artificial-intelligence-ai-in-education",
+      "type": "government"
+    },
+    {
+      "title": "Is there too much technology in education? - BBC News",
+      "url": "https://www.bbc.co.uk/news/articles/cdezp6yg9ppo",
+      "type": "external"
+    },
+    {
+      "title": "What do we know about teachers' use of edtech? - Education Policy Institute",
+      "url": "https://epi.org.uk/publications-and-research/what-do-we-know-about-the-teachers-use-of-edtech/",
+      "type": "external"
+    },
+    {
+      "title": "The U.K. State of Technology in Education Report 2022-23 – Promethean World",
+      "url": "https://www.prometheanworld.com/gb/microsites/the-uk-state-of-technology-in-education-report-2022-23/",
+      "type": "external"
+    }
+  ],
+  "file_path": "reports/education_technology_in_uk_schools_20250916_231100.md",
+  "change_history": [
+    {
+      "version": 1,
+      "timestamp": "2025-09-16T23:11:00.133326",
+      "change_type": "creation",
+      "description": "Initial report created on topic: Education technology in UK schools",
+      "word_count": 1249
+    }
+  ],
+  "gov_sources_count": 9,
+  "external_sources_count": 3,
+  "include_external": true,
+  "generation_timestamp": "2025-09-16T23:11:00.133310",
+  "generated_via": "workflow"
+}

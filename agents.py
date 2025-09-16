@@ -17,6 +17,19 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 
 from app import AgentState, SecurityThreat, SafetyGuardrail, get_model
+from report_manager import ReportManager
+from pathlib import Path
+
+# Initialize global ReportManager instance
+_report_manager = None
+
+def get_report_manager() -> ReportManager:
+    """Get or create the global ReportManager instance."""
+    global _report_manager
+    if _report_manager is None:
+        reports_dir = Path("reports")
+        _report_manager = ReportManager(reports_dir)
+    return _report_manager
 
 
 def safety_guardrail_node(state: AgentState) -> AgentState:
@@ -272,11 +285,35 @@ QUALITY STANDARDS:
             report = chain.invoke(
                 {"topic": topic, "search_results": search_results_text}
             )
-
+            
+            # Save report using ReportManager
+            report_id = None
+            report_filepath = None
+            try:
+                report_manager = get_report_manager()
+                report_id, report_filepath = report_manager.save_new_report(
+                    content=report,
+                    topic=topic,
+                    sources=all_sources,
+                    metadata={
+                        "gov_sources_count": len(sources),
+                        "external_sources_count": len(external_sources),
+                        "include_external": include_external,
+                        "generation_timestamp": datetime.datetime.now().isoformat(),
+                        "generated_via": "workflow"
+                    }
+                )
+                print(f"✅ Research completed - automatically routing to evaluation")
+            except Exception as save_error:
+                print(f"⚠️ Report saving failed: {save_error}")
+                # Continue without saving - don't fail the whole workflow
+            
             return {
                 "research_status": "completed",
                 "topic": topic,  # Set the topic in the state for other nodes
                 "report": report,
+                "report_id": report_id,  # Add report ID to state
+                "report_filepath": report_filepath,  # Add file path to state
                 "sources": all_sources,
                 "messages": [
                     AIMessage(
