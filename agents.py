@@ -482,14 +482,13 @@ Be constructive and specific in your feedback.""",
 
 
 def conversation_node(state: AgentState) -> AgentState:
-    """Conversation agent that handles follow-up questions and report updates."""
+    """Conversation agent that handles follow-up questions, report updates, and general chat."""
     print("---CONVERSATION NODE RUNNING---")
 
     try:
         user_input = state.get("user_input", "")
-        current_report = state.get("report", "")
-        topic = state.get("topic", "")
-
+        print(f"💬 Conversation node - user_input: '{user_input}'")
+        
         if not user_input:
             return {
                 "error_message": "No user input for conversation",
@@ -509,67 +508,22 @@ def conversation_node(state: AgentState) -> AgentState:
             }
 
         model = get_model("flash")
-
-        # Determine conversation type
         user_input_lower = user_input.lower()
-
-        if (
-            any(
-                word in user_input_lower
-                for word in ["update", "modify", "change", "add", "expand", "improve"]
-            )
-            and current_report
-        ):
-            # Report update request
-            prompt = ChatPromptTemplate.from_messages(
-                [
-                    (
-                        "system",
-                        """You are an expert policy report editor. Your task is to intelligently update existing reports based on user requests.
-
-INSTRUCTIONS:
-1. Carefully read the existing report and the update request
-2. Make targeted improvements while preserving the overall structure
-3. Mark new or significantly updated sections with [UPDATED] at the beginning
-4. Maintain the same professional tone and British English spelling
-5. Keep citations and references intact
-6. Ensure the updated content flows naturally with existing content
-7. Focus on the specific areas mentioned in the update request
-
-IMPORTANT:
-- Only update the sections relevant to the request
-- Preserve all existing citations and add new ones if needed
-- Maintain the same markdown formatting
-- Use British English spelling throughout
-- Mark updated sections clearly with [UPDATED]""",
-                    ),
-                    (
-                        "user",
-                        f"Original Report Topic: {topic}\n\nUpdate Request: {user_input}\n\nCurrent Report:\n{current_report}",
-                    ),
-                ]
-            )
-
-            chain = prompt | model | StrOutputParser()
-            updated_report = chain.invoke({})
-
-            return {
-                "report": updated_report,
-                "report_history": [updated_report],
-                "messages": [
-                    AIMessage(
-                        content="✅ Report updated successfully! Updated sections are marked with [UPDATED]."
-                    )
-                ],
-            }
-
-        else:
-            # General conversation/help
-            if any(
-                word in user_input_lower
-                for word in ["help", "how", "what can you do", "commands"]
-            ):
-                help_message = """# 🏛️ Policy Research Assistant - Help Guide
+        
+        # Get current report information from workflow state
+        current_report = state.get("report", "")
+        current_topic = state.get("topic", "")
+        report_id = state.get("report_id", "")
+        has_existing_report = bool(current_topic and current_report)
+        
+        # Also get app_state for updating it after changes
+        from app import app_state
+        
+        print(f"📄 Conversation context - Has report: {has_existing_report}, Topic: '{current_topic}'")
+        
+        # Handle help requests first
+        if any(word in user_input_lower for word in ["help", "what can you do", "commands"]):
+            help_message = """# 🏛️ Policy Research Assistant - Help Guide
 
 ## What I Can Do:
 
@@ -595,11 +549,128 @@ IMPORTANT:
 
 What would you like to research today?"""
 
-                return {"messages": [AIMessage(content=help_message)]}
+            return {"messages": [AIMessage(content=help_message)]}
+        
+        # Handle report updates if we have an existing report
+        elif has_existing_report:
+            print(f"🔄 Processing update/question about existing report: {current_topic}")
+            
+            # Enhanced prompt for better change tracking and update handling
+            prompt = ChatPromptTemplate.from_messages(
+                [
+                    (
+                        "system",
+                        """You are an expert policy report editor and analyst. Your task is to intelligently respond to questions or update requests about existing reports.
 
+Your approach depends on the type of request:
+
+**FOR UPDATE REQUESTS** (words like: update, modify, add, expand, improve, include):
+1. Carefully read the existing report and the update request
+2. Make targeted improvements while preserving the overall structure
+3. Maintain the same professional tone and British English spelling
+4. Keep citations and references intact, adding new ones if needed
+5. Ensure updated content flows naturally with existing content
+6. Focus on the specific areas mentioned in the update request
+7. Return ONLY the updated report content without metadata headers
+8. Do NOT add [UPDATED] markers - this will be handled automatically
+
+**FOR ANALYTICAL QUESTIONS** (words like: what, how, why, compare, effective):
+1. Analyze the existing report content
+2. Provide specific, detailed answers based on the report
+3. Quote relevant sections where appropriate
+4. If the report doesn't contain sufficient information for a complete answer, suggest what could be added
+5. Maintain a professional, informative tone
+
+**IMPORTANT FORMATTING:**
+- Use British English spelling throughout
+- Maintain markdown formatting
+- For updates: return the complete updated report
+- For questions: provide a comprehensive analytical response
+- Always be specific and cite information from the report when possible
+
+At the end of update responses, on a new line, list the main sections that were significantly modified, starting with "CHANGED_SECTIONS: " followed by a comma-separated list.
+
+Example for updates:
+CHANGED_SECTIONS: Executive Summary, Policy Implications, Implementation""",
+                    ),
+                    (
+                        "user",
+                        f"Report Topic: {current_topic}\n\nUser Request: {user_input}\n\nCurrent Report Content:\n\n{current_report}",
+                    ),
+                ]
+            )
+
+            chain = prompt | model | StrOutputParser()
+            ai_response = chain.invoke({})
+            
+            # Check if this is an update request vs analytical question
+            is_update_request = any(
+                word in user_input_lower 
+                for word in ["update", "modify", "change", "add", "expand", "improve", "include", "add more"]
+            )
+            
+            if is_update_request and report_id:
+                print("🔄 Processing as report update with ReportManager")
+                
+                # Extract changed sections and clean content
+                changed_sections = []
+                updated_content = ai_response
+                
+                if "CHANGED_SECTIONS:" in ai_response:
+                    parts = ai_response.split("CHANGED_SECTIONS:", 1)
+                    updated_content = parts[0].strip()
+                    changed_sections_text = parts[1].strip()
+                    changed_sections = [s.strip() for s in changed_sections_text.split(",") if s.strip()]
+                
+                try:
+                    # Update using ReportManager
+                    report_manager = get_report_manager()
+                    filepath, new_version = report_manager.update_report(
+                        report_id=report_id,
+                        updated_content=updated_content,
+                        update_description=user_input,
+                        changed_sections=changed_sections
+                    )
+                    
+                    # Update app_state
+                    app_state["current_report"] = updated_content
+                    app_state["report_filepath"] = filepath
+                    
+                    return {
+                        "report": updated_content,
+                        "report_id": report_id,
+                        "report_filepath": filepath,
+                        "topic": current_topic,
+                        "report_history": [updated_content],
+                        "messages": [
+                            AIMessage(
+                                content=f"✅ Report updated to version {new_version}! Updated sections marked with 🔄 *[UPDATED]* in the saved file."
+                            )
+                        ],
+                    }
+                    
+                except Exception as update_error:
+                    print(f"❌ Report update failed: {update_error}")
+                    return {
+                        "error_message": f"Report update failed: {str(update_error)}",
+                        "messages": [
+                            AIMessage(
+                                content=f"❌ Failed to save report update: {str(update_error)}. The content was updated but not saved."
+                            )
+                        ],
+                    }
+            
             else:
-                # General response
-                response = f"""👋 **Hello! I'm your Policy Research Assistant**
+                print("💬 Processing as analytical question about existing report")
+                # This is an analytical question about the existing report
+                return {
+                    "messages": [AIMessage(content=ai_response)]
+                }
+        
+        else:
+            # No existing report - general conversation
+            print("💬 General conversation - no existing report")
+            response = f"""👋 **Hello! I'm your Policy Research Assistant**
 
 I can help you with UK government policy research and analysis. Here's what I can do:
 
@@ -615,14 +686,14 @@ I can help you with UK government policy research and analysis. Here's what I ca
 
 **Your message:** "{user_input}"
 
-This doesn't look like a policy research request. Could you:
-- Be more specific about the policy area you're interested in?
-- Ask me to generate a report on a particular topic?
-- Use one of the example topics?
+To get started:
+- Ask me to generate a report on a specific policy topic
+- Try one of the example topics from the sidebar
+- Be specific about the policy area you're interested in
 
 What would you like to research today?"""
 
-                return {"messages": [AIMessage(content=response)]}
+            return {"messages": [AIMessage(content=response)]}
 
     except Exception as e:
         error_msg = f"Conversation failed: {str(e)}"

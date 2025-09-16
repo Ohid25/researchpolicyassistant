@@ -34,7 +34,7 @@ def ensure_graphs_folder():
 
 
 def route_after_safety(state: AgentState) -> Literal["research", "conversation", END]:
-    """Route after safety check based on security validation."""
+    """Route after safety check based on security validation and context awareness."""
     if not state.get("security_check_passed", False):
         print("🚫 Routing - Security check failed, ending workflow")
         return END
@@ -42,15 +42,83 @@ def route_after_safety(state: AgentState) -> Literal["research", "conversation",
     # Check if this is a research request or conversation
     user_input = state.get("user_input", "").lower()
     print(f"🔀 Routing - user_input: '{user_input}'")
-
-    # Research indicators (including evaluation keywords since they now trigger research+evaluation)
+    
+    # Check if we have an existing report in the workflow state
+    current_topic = state.get("topic", "")
+    current_report = state.get("report", "")
+    has_existing_report = bool(current_topic and current_report)
+    
+    print(f"🔄 DEBUG: workflow state check - has_existing_report: {has_existing_report}, current_topic: '{current_topic}'")
+    
+    if has_existing_report:
+        print(f"📄 Routing - Existing report found for topic: '{current_topic}'")
+    
+    # Strong indicators for NEW research (explicit new report requests)
+    new_research_keywords = [
+        "generate",
+        "create",
+        "write",
+        "produce",
+        "new report",
+        "research report",
+    ]
+    
+    # Strong indicators for report updates
+    update_keywords = [
+        "update",
+        "modify",
+        "change",
+        "add",
+        "expand",
+        "improve",
+        "include",
+        "add more",
+        "expand the",
+        "what are",
+        "how",
+        "why",
+        "compare",
+    ]
+    
+    # Strong indicators for conversation/help
+    help_keywords = [
+        "help",
+        "what can you do",
+        "guide",
+        "how to use",
+    ]
+    
+    # Check for explicit new research requests
+    if any(keyword in user_input for keyword in new_research_keywords):
+        print("🔍 Routing - Detected explicit NEW research request")
+        return "research"
+    
+    # Check for help/conversation requests
+    elif any(keyword in user_input for keyword in help_keywords):
+        print("💬 Routing - Detected help/conversation request")
+        return "conversation"
+    
+    # If we have an existing report, check if this is likely an update
+    elif has_existing_report:
+        # Check if this looks like an update to existing report
+        if any(keyword in user_input for keyword in update_keywords):
+            print("🔄 Routing - Detected update request for existing report")
+            return "conversation"  # Route to conversation for updates
+        
+        # Check if the question contains the same topic as existing report
+        topic_words = current_topic.lower().split()
+        
+        if any(word in user_input for word in topic_words if len(word) > 3):  # Skip short words
+            print(f"🔄 Routing - Question about existing topic '{current_topic}' - treating as update")
+            return "conversation"
+    
+    # Default routing for policy-related topics (new research)
     research_keywords = [
         "policy",
         "strategy",
         "government",
         "uk",
         "report",
-        "research",
         "analysis",
         "economy",
         "health",
@@ -61,34 +129,14 @@ def route_after_safety(state: AgentState) -> Literal["research", "conversation",
         "digital",
         "brexit",
         "nhs",
-        "generate",
-        "create",
-        "write",
-        "produce",
     ]
     
-    # Conversation indicators
-    conversation_keywords = [
-        "update",
-        "modify",
-        "change",
-        "add",
-        "expand",
-        "improve",
-        "help",
-        "how",
-        "what can you do",
-    ]
-
     if any(keyword in user_input for keyword in research_keywords):
-        print("🔍 Routing - Detected research request (will auto-evaluate after)")
+        print("🔍 Routing - Detected research request (new topic)")
         return "research"
-    elif any(keyword in user_input for keyword in conversation_keywords):
-        print("💬 Routing - Detected conversation request")
-        return "conversation"
     else:
         print("💬 Routing - Default to conversation")
-        return "conversation"  # Default to conversation for unclear requests
+        return "conversation"
 
 
 def route_after_research(state: AgentState) -> Literal["evaluator", END]:
