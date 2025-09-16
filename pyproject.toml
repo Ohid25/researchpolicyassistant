@@ -1,0 +1,38 @@
+[project]
+name = "policy-advisor-research-assistant"
+version = "1.0.0"
+description = "A ChatGPT-like AI-powered policy research assistant for UK government policy analysis"
+readme = "README.md"
+requires-python = ">=3.12"
+
+dependencies = [
+    "gradio>=4.0.0",
+    "python-dotenv>=1.0.0",
+    "requests>=2.31.0",
+    "beautifulsoup4>=4.12.0",
+    "serpapi>=0.1.5",
+    "langchain>=0.1.0",
+    "langchain-google-genai>=1.0.0",
+    "langchain-core>=0.1.0",
+    "langsmith>=0.1.0",
+    "langgraph>=0.2.0",
+]
+
+[tool.uv]
+dev-dependencies = [
+    "pytest>=7.0.0",
+    "black>=23.0.0",
+    "ruff>=0.1.0",
+]
+
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+ignore = ["E501"]
+
+[tool.black]
+line-length = 88
+target-version = ['py312']
