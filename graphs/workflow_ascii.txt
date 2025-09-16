@@ -1,0 +1,157 @@
+🏛️ Policy Advisor Research Assistant - LangGraph Workflow (Auto-Evaluation)
+═══════════════════════════════════════════════════════════════════════
+
+                           ┌─────────────┐
+                           │    START    │
+                           └──────┬──────┘
+                                  │
+                                  ▼
+                        ┌─────────────────────┐
+                        │   SAFETY_CHECK      │
+                        │  🛡️ Security Guard   │
+                        │                     │
+                        │ • Input validation  │
+                        │ • Threat detection  │
+                        │ • Security logging  │
+                        └──────────┬──────────┘
+                                   │
+                    ┌──────────────┼──────────────┐
+                    │              │              │
+                    ▼              ▼              ▼
+            ┌───────────────┐  ┌───────────────┐
+            │   RESEARCH    │  │CONVERSATION │
+            │ 🔍 Researcher │  │💬 Assistant │
+            │               │  │             │
+            │ • Gov search  │  │ • Help      │
+            │ • External    │  │ • Updates   │
+            │ • AI report   │  │ • Q&A       │
+            │ • Save file   │  │ • Guidance  │
+            └───────┬───────┘  └──────┬──────┘
+                    │                        │
+                    ▼ ✅ SUCCESS           ▼
+            ┌───────────────┐            ┌─────────────┐
+            │  EVALUATOR    │            │     END     │
+            │ 📊 AUTO Quality │            │             │
+            │               │            └─────────────┘
+            │ • Uses fresh  │
+            │   report      │
+            │ • AI scoring  │
+            │ • Feedback    │
+            └───────┬───────┘
+                    │
+                    ▼
+            ┌───────────────┐
+            │      END      │
+            │ (Report+Eval)│
+            └───────────────┘
+
+🔄 SIMPLIFIED WORKFLOW LOGIC (Auto-Evaluation):
+══════════════════════════════════════════════
+
+1. 🛡️  SAFETY_CHECK (Always First)
+   ├─ ❌ Security Threat → END (Block Request)
+   ├─ ✅ Research Keywords → RESEARCH → AUTO-EVALUATOR → END
+   └─ ✅ Conversation Keywords → CONVERSATION → END
+
+2. 🔍 RESEARCH (Report Generation) ⭐ AUTOMATIC CHAIN ⭐
+   ├─ Triggers on: "generate", "research", "policy", "strategy", "government", etc.
+   ├─ Creates NEW report from scratch
+   ├─ Searches .gov.uk + external sources
+   ├─ Generates comprehensive AI report
+   ├─ Saves to file + prints to console
+   └─ SUCCESS → Automatically routes to EVALUATOR
+
+3. 📊 EVALUATOR (Automatic Quality Assessment) ⭐ AUTO-TRIGGERED ⭐
+   ├─ ⚙️ AUTOMATICALLY triggered after successful research
+   ├─ Uses FRESH report from research node (not app_state)
+   ├─ Provides AI quality scoring and detailed feedback
+   ├─ Evaluates: Structure, Content, Sources, Writing Quality
+   ├─ Returns combined Report + Evaluation to user
+   └─ Always → END (complete workflow)
+
+4. 💬 CONVERSATION (Help/Updates/Questions)
+   ├─ Triggers on: "help", "update", "modify", "what can you do"
+   ├─ Handles general assistance and guidance
+   └─ Always → END
+
+📊 DETAILED NODE BEHAVIOR (Auto-Evaluation Model):
+════════════════════════════════════════════════
+
+🛡️  SAFETY_CHECK:
+   • Validates user input for security threats
+   • Detects prompt injection, malicious content
+   • Routes to RESEARCH (auto-evaluation) or CONVERSATION
+   • Simplified routing: No separate evaluation paths
+
+🔍 RESEARCH NODE (Chain Initiator):
+   • Searches .gov.uk websites for policy information
+   • Scrapes external sources for comprehensive analysis
+   • Uses Gemini Pro AI to generate detailed reports
+   • Saves reports to timestamped files in reports/ folder
+   • Prints complete report to console for immediate viewing
+   • ⚙️ AUTOMATICALLY chains to EVALUATOR on success
+   • Updates workflow state with fresh report for evaluation
+
+📊 EVALUATOR NODE (Auto-Chain Target) ⭐ NEW BEHAVIOR ⭐:
+   ✅ NEW: Automatically triggered after research success
+   ✅ NEW: Uses fresh report from research node in same workflow
+   ✅ NEW: No user action required - completely automatic
+   ✅ NEW: Returns combined report + evaluation output
+   ❌ OLD: No longer triggered by user "evaluate" commands
+   ❌ OLD: No longer uses app_state report from previous sessions
+   
+   Process:
+   1. Receives fresh report + topic from research node
+   2. Uses Gemini Flash AI for efficient quality assessment
+   3. Provides detailed scoring (Structure, Content, Sources, Writing)
+   4. Returns evaluation with actionable recommendations
+   5. Combined with research report for single user response
+
+💬 CONVERSATION NODE:
+   • Handles help requests and general queries
+   • Provides guidance on using the system
+   • Can answer questions about policy topics
+   • Independent workflow path (no chaining)
+
+🎯 WORKFLOW TRIGGER EXAMPLES (Simplified):
+═════════════════════════════════════════════
+
+✅ THESE TRIGGER RESEARCH → AUTO-EVALUATION CHAIN:
+   • "Generate a report on NHS policy"
+   • "Research UK housing strategy"
+   • "Create analysis of climate policy"
+   • "Policy report on digital transformation"
+   • "Analyse government education strategy"
+   • "Study Brexit impact on economy"
+   • "Write report on transport infrastructure"
+   
+   ➡️ Result: Report + Automatic Quality Evaluation
+
+✅ THESE TRIGGER CONVERSATION NODE:
+   • "Help me use this system"
+   • "What can you do?"
+   • "How does this work?"
+   • "Update my settings"
+   • "Modify the interface"
+   
+   ➡️ Result: Direct assistance and guidance
+
+❌ NO LONGER SUPPORTED (Automatic Now):
+   • "Evaluate this report" → Now automatic after research
+   • "Assess report quality" → Included in research response
+   • "Review last report" → No separate evaluation needed
+
+🚀 KEY FEATURES (Auto-Evaluation Model):
+══════════════════════════════════════
+
+• 🔄 Simplified multi-agent coordination with automatic chaining
+• 🎯 Streamlined routing: Research or Conversation (no manual evaluation)
+• 🛡️ Security-first approach with comprehensive validation
+• ⚙️ ⭐ AUTOMATIC Research → Evaluation chaining (no user intervention)
+• 📝 State management within single workflow execution
+• 🇬🇧 British English policy focus throughout
+• 💾 Automatic report saving and console output
+• 📊 ⭐ INTEGRATED evaluation in every research response
+• 🖥️ Real-time status feedback in Gradio interface
+• 🚀 Single-request complete workflow (Report + Quality Assessment)
+• 📱 Simplified user experience (no separate evaluation button)
