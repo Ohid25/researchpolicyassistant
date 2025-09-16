@@ -37,6 +37,9 @@ import operator
 # Load environment variables
 load_dotenv()
 
+# Import custom modules
+from report_manager import ReportManager
+
 # Suppress gRPC warnings (optional - these are harmless Google Cloud auth messages)
 os.environ["GRPC_VERBOSITY"] = "ERROR"
 os.environ["GRPC_TRACE"] = ""
@@ -391,6 +394,9 @@ class PolicyResearchAssistant:
         # Create reports directory
         self.reports_dir = Path("reports")
         self.reports_dir.mkdir(exist_ok=True)
+        
+        # Initialize report manager
+        self.report_manager = ReportManager(self.reports_dir)
 
         # Error tracking
         self.error_count = 0
@@ -661,24 +667,34 @@ QUALITY STANDARDS:
                 }
             )
 
-            # Save report to file
-            timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-            filename = f"policy_report_{timestamp}.md"
-            filepath = self.reports_dir / filename
-
-            with open(filepath, "w", encoding="utf-8") as f:
-                f.write(f"# Policy Research Report: {topic}\n\n")
-                f.write(
-                    f"**Generated:** {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n\n"
+            # Save report using ReportManager
+            try:
+                report_id, filepath = self.report_manager.save_new_report(
+                    content=report,
+                    topic=topic,
+                    sources=all_sources,
+                    metadata={
+                        "gov_sources_count": len(gov_sources),
+                        "external_sources_count": len(external_sources),
+                        "include_external": include_external,
+                        "generation_timestamp": datetime.datetime.now().isoformat()
+                    }
                 )
-                f.write(report)
-
-            app_state["report_filepath"] = str(filepath)
+                app_state["report_filepath"] = filepath
+                app_state["current_report_id"] = report_id
+            except Exception as save_error:
+                print(f"Warning: Report saving failed: {save_error}")
+                app_state["report_filepath"] = ""
+                app_state["current_report_id"] = ""
 
             # Add metadata
+            filename = Path(filepath).name if filepath else "report.md"
+            current_report_id = app_state.get("current_report_id", "unknown")
+            
             report_with_metadata = f"""# 📊 Policy Research Report: {topic}
 
 **Generated:** {datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")}  
+**Report ID:** `{current_report_id}`  
 **Sources:** {len(gov_sources)} government, {len(external_sources)} external  
 **Word Count:** {len(report.split())} words  
 **Saved to:** `{filename}`
@@ -910,85 +926,125 @@ Be constructive and specific in your feedback.""",
     def update_report(
         self, update_request: str, current_report: str, topic: str
     ) -> str:
-        """Update an existing report based on user request."""
+        """Update an existing report based on user request with enhanced change tracking."""
         print(f"🔄 Updating report with request: {update_request}")
 
         if not self.gemini_api_key:
             return "❌ **GEMINI_API_KEY Required**\n\nI need a Google Gemini API key to update reports. Please configure your API key and try again."
 
+        # Get the current report ID from app state
+        report_id = app_state.get("current_report_id")
+        if not report_id:
+            return "❌ **No Report ID Found**\n\nCannot update report without a valid report ID. Please generate a new report first."
+
         try:
             model = self.get_gemini_model("flash")
 
+            # Enhanced prompt for better change tracking
             prompt = ChatPromptTemplate.from_messages(
                 [
                     (
                         "system",
-                        """You are an expert policy report editor. Your task is to intelligently update existing reports based on user requests.
+                        """You are an expert policy report editor. Your task is to intelligently update existing reports based on user requests with clear change tracking.
 
 INSTRUCTIONS:
 1. Carefully read the existing report and the update request
 2. Make targeted improvements while preserving the overall structure
-3. Mark new or significantly updated sections with [UPDATED] at the beginning
-4. Maintain the same professional tone and British English spelling
-5. Keep citations and references intact
-6. Ensure the updated content flows naturally with existing content
-7. Focus on the specific areas mentioned in the update request
+3. Maintain the same professional tone and British English spelling
+4. Keep citations and references intact, adding new ones if needed
+5. Ensure the updated content flows naturally with existing content
+6. Focus on the specific areas mentioned in the update request
+7. If adding new sections, integrate them logically into the existing structure
+8. Identify which sections were significantly modified
 
 IMPORTANT:
 - Only update the sections relevant to the request
 - Preserve all existing citations and add new ones if needed
 - Maintain the same markdown formatting
 - Use British English spelling throughout
-- Mark updated sections clearly with [UPDATED]""",
+- Return ONLY the updated report content without metadata headers
+- Do NOT add [UPDATED] markers - this will be handled automatically
+
+At the end of your response, on a new line, list the main sections that were significantly modified, starting with "CHANGED_SECTIONS: " followed by a comma-separated list.
+
+Example:
+CHANGED_SECTIONS: Executive Summary, Policy Implications, Implementation""",
                     ),
                     (
                         "user",
-                        f"Original Report Topic: {topic}\n\nUpdate Request: {update_request}\n\nCurrent Report:\n{current_report}",
+                        f"Report Topic: {topic}\n\nUpdate Request: {update_request}\n\nCurrent Report Content:\n{current_report}",
                     ),
                 ]
             )
 
             chain = prompt | model | StrOutputParser()
-            updated_report = chain.invoke({})
+            ai_response = chain.invoke({})
+            
+            # Extract changed sections and clean content
+            changed_sections = []
+            updated_content = ai_response
+            
+            if "CHANGED_SECTIONS:" in ai_response:
+                parts = ai_response.split("CHANGED_SECTIONS:", 1)
+                updated_content = parts[0].strip()
+                changed_sections_text = parts[1].strip()
+                changed_sections = [s.strip() for s in changed_sections_text.split(",") if s.strip()]
+            
+            # Update using ReportManager with change tracking
+            try:
+                filepath, new_version = self.report_manager.update_report(
+                    report_id=report_id,
+                    updated_content=updated_content,
+                    update_description=update_request,
+                    changed_sections=changed_sections
+                )
+                
+                # Update global state
+                app_state["current_report"] = updated_content
+                app_state["report_filepath"] = filepath
+                
+                # Get report info for metadata
+                report_info = self.report_manager.get_report_info(report_id)
+                
+                # Create response with enhanced metadata
+                updated_with_metadata = f"""# 🔄 Report Updated Successfully!
 
-            # Update global state
-            app_state["current_report"] = updated_report
-
-            # Save updated report
-            if app_state.get("report_filepath"):
-                with open(app_state["report_filepath"], "w", encoding="utf-8") as f:
-                    f.write(f"# Policy Research Report: {topic}\n\n")
-                    f.write(
-                        f"**Generated:** {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n\n"
-                    )
-                    f.write(updated_report)
-
-            # Add metadata
-            updated_with_metadata = f"""# 📊 Updated Policy Research Report: {topic}
-
+**Report ID:** `{report_id}`  
+**Version:** {new_version}  
 **Last Updated:** {datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")}  
 **Update Request:** {update_request}  
-**Word Count:** {len(updated_report.split())} words
+**Word Count:** {len(updated_content.split())} words  
+**Sections Modified:** {', '.join(changed_sections) if changed_sections else 'Multiple areas'}  
 
 ---
 
-{updated_report}
+{updated_content}
 
 ---
 
-✅ **Report Updated Successfully!**
+✅ **Report Successfully Updated to Version {new_version}!**
 
-New or significantly updated sections are marked with [UPDATED].
+🔄 **Changes Made:**
+- Updated sections are marked with 🔄 *[UPDATED]* in the report
+- Previous version saved as backup in `reports/versions/`
+- Change history tracked in report metadata
 
 💡 **What's next?**
-- Ask for further modifications
+- Ask for further modifications to specific sections
 - Request an evaluation of the updated report
 - Generate a new report on a different topic
-- Ask questions about the changes made"""
+- View the change history with more details"""
 
-            return updated_with_metadata
+                return updated_with_metadata
+                
+            except FileNotFoundError:
+                return f"❌ **Report Not Found**\n\nReport with ID '{report_id}' could not be found. The report may have been deleted or the ID is incorrect. Please generate a new report."
+            except Exception as save_error:
+                print(f"Report update save error: {save_error}")
+                return f"❌ **Update Save Failed**\n\n**Error:** {str(save_error)}\n\nThe report was updated but could not be saved. Please try again."
 
         except Exception as e:
+            print(f"Report update error: {e}")
             return f"❌ **Update Failed**\n\n**Error:** {str(e)}\n\nPlease try again or rephrase your request."
 
     def process_message(self, message: str, history: List) -> str:
