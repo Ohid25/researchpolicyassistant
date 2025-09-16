@@ -1507,7 +1507,7 @@ What would you like to research today?"""
                     with gr.Row():
                         with gr.Column(scale=10):
                             msg_input = gr.Textbox(
-                                placeholder="Ask me to research a policy topic, evaluate a report, or ask questions...\n\n💡 Multi-line input supported! The textbox expands as you type.\n✨ Use Shift+Enter for new lines, Enter to send.",
+                                placeholder="Ask me to research a policy topic, evaluate a report, or ask questions.",
                                 show_label=False,
                                 lines=2,
                                 max_lines=10,

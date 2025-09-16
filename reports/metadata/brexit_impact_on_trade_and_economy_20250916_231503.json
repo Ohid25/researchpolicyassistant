@@ -1,0 +1,57 @@
+{
+  "report_id": "brexit_impact_on_trade_and_economy_20250916_231503",
+  "title": "The Economic and Trade Impact of Brexit: A Synthesis of Recent Evidence",
+  "topic": "Brexit impact on trade and economy",
+  "created_at": "2025-09-16T23:15:03.009127",
+  "last_modified": "2025-09-16T23:15:03.009127",
+  "version": 1,
+  "word_count": 1046,
+  "character_count": 7336,
+  "sources": [
+    {
+      "title": "New report reveals UK economy is almost £140billion smaller because of Brexit | London City Hall",
+      "url": "https://www.london.gov.uk/new-report-reveals-uk-economy-almost-ps140billion-smaller-because-brexit",
+      "type": "government"
+    },
+    {
+      "title": "\n      The UK's Trade Strategy - GOV.UK\n  ",
+      "url": "https://www.gov.uk/government/publications/uk-trade-strategy/the-uks-trade-strategy",
+      "type": "government"
+    },
+    {
+      "title": "UK trade - Office for National Statistics",
+      "url": "https://www.ons.gov.uk/economy/nationalaccounts/balanceofpayments/bulletins/uktrade/july2024",
+      "type": "government"
+    },
+    {
+      "title": "Trade imports/exports - Brexit questions & answers | Department of Agriculture, Environment and Rural Affairs",
+      "url": "https://www.daera-ni.gov.uk/articles/trade-importsexports-brexit-questions-answers",
+      "type": "government"
+    },
+    {
+      "title": "The impact of Brexit on London’s economy – 2023 report – London Datastore",
+      "url": "https://data.london.gov.uk/blog/the-impact-of-brexit-on-londons-economy-2023-report/",
+      "type": "government"
+    },
+    {
+      "title": "Five Years On: The Economic Impact of Brexit - NIESR",
+      "url": "https://niesr.ac.uk/blog/five-years-economic-impact-brexit",
+      "type": "external"
+    }
+  ],
+  "file_path": "reports/brexit_impact_on_trade_and_economy_20250916_231503.md",
+  "change_history": [
+    {
+      "version": 1,
+      "timestamp": "2025-09-16T23:15:03.009127",
+      "change_type": "creation",
+      "description": "Initial report created on topic: Brexit impact on trade and economy",
+      "word_count": 1046
+    }
+  ],
+  "gov_sources_count": 5,
+  "external_sources_count": 1,
+  "include_external": true,
+  "generation_timestamp": "2025-09-16T23:15:03.009090",
+  "generated_via": "workflow"
+}
