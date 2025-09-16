@@ -11,12 +11,13 @@ graph TD;
 	conversation(conversation)
 	__end__([<p>__end__</p>]):::last
 	__start__ --> safety_check;
+	conversation -.-> __end__;
+	conversation -.-> evaluator;
 	research -.-> __end__;
 	research -.-> evaluator;
 	safety_check -.-> __end__;
 	safety_check -.-> conversation;
 	safety_check -.-> research;
-	conversation --> __end__;
 	evaluator --> __end__;
 	classDef default fill:#f2f0ff,line-height:1.2
 	classDef first fill-opacity:0

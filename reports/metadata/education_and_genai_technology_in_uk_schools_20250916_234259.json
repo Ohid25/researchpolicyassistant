@@ -1,0 +1,85 @@
+{
+  "report_id": "education_and_genai_technology_in_uk_schools_20250916_234259",
+  "title": "The Integration of Generative AI in UK Education: A Policy Overview",
+  "topic": "Education and GenAI technology in UK schools",
+  "created_at": "2025-09-16T23:42:59.894183",
+  "last_modified": "2025-09-16T23:44:12.313260",
+  "version": 2,
+  "word_count": 1393,
+  "character_count": 10585,
+  "sources": [
+    {
+      "title": "\n      Generative artificial intelligence (AI) in education - GOV.UK\n  ",
+      "url": "https://www.gov.uk/government/publications/generative-artificial-intelligence-in-education/generative-artificial-intelligence-ai-in-education",
+      "type": "government"
+    },
+    {
+      "title": "Teachers to get more trustworthy AI tech, helping them mark homework and save time - GOV.UK",
+      "url": "https://www.gov.uk/government/news/teachers-to-get-more-trustworthy-ai-tech-as-generative-tools-learn-from-new-bank-of-lesson-plans-and-curriculums-helping-them-mark-homework-and-save",
+      "type": "government"
+    },
+    {
+      "title": "AI in schools and colleges: what you need to know – The Education Hub",
+      "url": "https://educationhub.blog.gov.uk/2025/06/artificial-intelligence-in-schools-everything-you-need-to-know/",
+      "type": "government"
+    },
+    {
+      "title": "\n      ‘The biggest risk is doing nothing’: insights from early adopters of artificial intelligence in schools and further education colleges - GOV.UK\n  ",
+      "url": "https://www.gov.uk/government/publications/ai-in-schools-and-further-education-findings-from-early-adopters/the-biggest-risk-is-doing-nothing-insights-from-early-adopters-of-artificial-intelligence-in-schools-and-further-education-colleges",
+      "type": "government"
+    },
+    {
+      "title": "\n            \n    Generative artificial intelligence in education: call for evidence\n\n             - Department for Education\n            - Citizen Space\n        ",
+      "url": "https://consult.education.gov.uk/digital-strategy/generative-artificial-intelligence-in-education/",
+      "type": "government"
+    },
+    {
+      "title": "2025 Special Issue: Safe and effective use of AI in education : My College",
+      "url": "https://leadership.hias.hants.gov.uk/mod/url/view.php?id=5682&redirect=1",
+      "type": "government"
+    },
+    {
+      "title": "Student Generative AI Survey 2025 - HEPI",
+      "url": "https://www.hepi.ac.uk/reports/student-generative-ai-survey-2025/",
+      "type": "external"
+    },
+    {
+      "title": "DfE: Generative AI in Education Report | AI In Education",
+      "url": "https://www.ai-in-education.co.uk/news-events/dfe-generative-ai-in-education-report",
+      "type": "external"
+    },
+    {
+      "title": "A learning curve? A landscape review of AI and education in the UK : My College",
+      "url": "https://my.chartered.college/impact_article/a-learning-curve-a-landscape-review-of-ai-and-education-in-the-uk/",
+      "type": "external"
+    }
+  ],
+  "file_path": "reports/education_and_genai_technology_in_uk_schools_20250916_234259.md",
+  "change_history": [
+    {
+      "version": 1,
+      "timestamp": "2025-09-16T23:42:59.894183",
+      "change_type": "creation",
+      "description": "Initial report created on topic: Education and GenAI technology in UK schools",
+      "word_count": 1120
+    },
+    {
+      "version": 2,
+      "timestamp": "2025-09-16T23:44:12.313260",
+      "change_type": "update",
+      "description": "Include more stakeholder perspectives",
+      "word_count": 1393,
+      "changed_sections": [
+        "Introduction",
+        "Adoption and Application in Schools",
+        "Identified Risks and Challenges",
+        "Policy Implications and Future Direction"
+      ]
+    }
+  ],
+  "gov_sources_count": 6,
+  "external_sources_count": 3,
+  "include_external": true,
+  "generation_timestamp": "2025-09-16T23:42:59.894169",
+  "generated_via": "workflow"
+}

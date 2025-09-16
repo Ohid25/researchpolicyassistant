@@ -151,6 +151,18 @@ def route_after_research(state: AgentState) -> Literal["evaluator", END]:
         return END
 
 
+def route_after_conversation(state: AgentState) -> Literal["evaluator", END]:
+    """Route after conversation - go to evaluation if report was updated."""
+    conversation_status = state.get("conversation_status", "")
+    
+    if conversation_status == "report_updated":
+        print("✅ Report updated in conversation - automatically routing to evaluation")
+        return "evaluator"
+    else:
+        print(f"💬 Conversation completed ({conversation_status}) - ending workflow")
+        return END
+
+
 def build_policy_research_graph():
     """Build the complete policy research workflow graph with proper LangSmith tracing."""
     import os
@@ -183,9 +195,13 @@ def build_policy_research_graph():
         "research", route_after_research, {"evaluator": "evaluator", END: END}
     )
 
-    # End after evaluation or conversation
+    # Conversation routes to evaluation if report was updated
+    builder.add_conditional_edges(
+        "conversation", route_after_conversation, {"evaluator": "evaluator", END: END}
+    )
+
+    # End after evaluation
     builder.add_edge("evaluator", END)
-    builder.add_edge("conversation", END)
 
     # Compile with proper LangSmith configuration
     compiled_graph = builder.compile()

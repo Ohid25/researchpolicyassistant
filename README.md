@@ -1,8 +1,8 @@
 # Policy Advisor Research Assistant
 
-A ChatGPT-like AI-powered policy research assistant with examples, suggestions, and conversational interface for generating comprehensive policy reports from government and external sources.
+🚀 **Next-Generation Policy Research Platform** - A sophisticated AI-powered research assistant with intelligent report management, multi-agent workflow, and conversational interface for comprehensive UK policy analysis.
 
-**✨ Modern Python project** - Uses `pyproject.toml` for professional dependency management with uv!
+**✨ Modern Python project** with professional dependency management, comprehensive security, and advanced AI features!
 
 ## 🚀 Quick Start
 
@@ -127,20 +127,50 @@ graphs/
 
 **📝 All graph files are automatically organized in the `graphs/` folder with comprehensive documentation.**
 
-### Workflow Overview
+### 🚀 Advanced Multi-Agent Workflow
 
-The system uses a **4-node LangGraph workflow**:
+The system uses a **sophisticated 4-node LangGraph workflow** with **dual evaluation paths** and intelligent context-aware routing:
 
-1. **🛡️ SAFETY_CHECK** - Security validation and threat detection
-2. **🔍 RESEARCH** - Policy research from .gov.uk and external sources  
-3. **📊 EVALUATOR** - AI-powered report quality assessment
-4. **💬 CONVERSATION** - Help, updates, and conversational assistance
+#### 🎯 **Core Agent Nodes:**
+1. **🛡️ SAFETY_CHECK** - Advanced security validation with threat classification
+2. **🔍 RESEARCH** - Multi-source policy research with AI synthesis
+3. **📊 EVALUATOR** - Automated quality assessment with detailed scoring
+4. **💬 CONVERSATION** - Context-aware report updates and conversational assistance
 
-**Conditional Routing:**
-- Security threats → Block request
-- Research requests → Research → End (user can then request evaluation)
-- Evaluation requests → Evaluation → End (user-directed)
-- Conversation requests → Direct assistance → End
+#### 🔄 **Intelligent Routing Pathways:**
+
+**🆕 New Research Path:**
+```
+Research Request → SAFETY_CHECK → RESEARCH → EVALUATOR → Follow-up Questions
+```
+
+**🔄 Report Update Path:**
+```
+Follow-up Question → SAFETY_CHECK → CONVERSATION → EVALUATOR → Enhanced Report
+```
+
+**💬 Analysis Path:**
+```
+Analytical Question → SAFETY_CHECK → CONVERSATION → Direct Answer
+```
+
+**❓ Help Path:**
+```
+Help Request → SAFETY_CHECK → CONVERSATION → Guidance
+```
+
+**🛡️ Security Path:**
+```
+Security Threat → SAFETY_CHECK → BLOCK & LOG
+```
+
+#### ✨ **Dual Auto-Evaluation System:**
+- **Research Reports**: Automatically evaluated after generation
+- **Report Updates**: Automatically evaluated after modifications
+- **Quality Scoring**: Structure, content, sources, and writing assessment
+- **Improvement Suggestions**: Actionable recommendations for enhancement
+
+**🎉 Result**: Every piece of content - whether new or updated - receives comprehensive quality assurance!
 
 ### 🚀 Why uv with pyproject.toml?
 
@@ -165,21 +195,33 @@ The system uses a **4-node LangGraph workflow**:
 
 ## ✨ Features
 
-### 🎨 **ChatGPT-like Interface**
+### 🎨 **Advanced ChatGPT-like Interface**
 
-- **Conversational chat interface** similar to ChatGPT
-- **Example topics** in the sidebar for quick start
-- **Suggestion prompts** to guide your requests
-- **Real-time responses** with streaming-like experience
-- **Clean, modern design** with responsive layout
+- **Conversational chat interface** with intelligent context awareness
+- **Dynamic follow-up questions** automatically generated after each report
+- **Smart example topics** in the sidebar for quick start
+- **Suggestion prompts** to guide your research journey
+- **Real-time responses** with comprehensive status indicators
+- **Clean, modern design** with responsive layout and professional styling
 
-### 🔍 **Research Capabilities**
+### 🔍 **Intelligent Research Capabilities**
 
-- **Government Source Research**: Automatically searches .gov.uk websites
-- **External Analysis**: Includes third-party analysis and commentary
-- **AI-Powered Reports**: Uses Google Gemini for intelligent synthesis
-- **Quality Evaluation**: AI-powered report assessment with detailed feedback
-- **Report Updates**: Conversational report modifications
+- **Multi-Source Research**: Government (.gov.uk) + external analysis integration
+- **AI-Powered Synthesis**: Google Gemini 2.5 Pro for comprehensive report generation
+- **🎆 Dual Auto-Evaluation**: Every report AND every update gets AI quality assessment
+- **Context-Aware Updates**: Smart modifications preserve existing content and structure
+- **Intelligent Routing**: System distinguishes between new research vs. report updates
+- **Version Control**: Complete report history with change tracking and metadata
+- **Professional Standards**: British English conventions with proper citations
+
+### 📊 **Enhanced Report Management**
+
+- **Automatic Saving**: Reports saved with metadata and comprehensive tracking
+- **Version History**: Complete audit trail of all report modifications
+- **Change Indicators**: Visual markers (🔄 *[UPDATED]*) for modified sections
+- **Report Metadata**: Word counts, source tracking, creation timestamps
+- **Organized Storage**: Structured file system with versions and metadata
+- **Report Recovery**: Never lose work with automatic version backups
 
 ### 🛡️ **Security & Safety**
 
@@ -200,34 +242,58 @@ The system uses a **4-node LangGraph workflow**:
 
 ### 💬 **Interactive Features**
 
-- **Natural conversation** about policy topics
-- **Follow-up questions** and clarifications
-- **Help system** with guides and examples
-- **Quick actions** for common tasks
-- **Conversation history** maintained during session
+- **Context-Aware Conversations**: System remembers your reports and maintains context
+- **Dynamic Follow-up Questions**: 8 tailored questions appear after each report
+- **🎆 Enhanced Report Updates**: Click follow-up buttons to improve reports + get automatic quality evaluation
+- **Smart Routing**: System intelligently routes between new research, updates, and analysis
+- **Comprehensive Quality Feedback**: Every interaction provides detailed AI assessment
+- **Seamless Experience**: Updates flow naturally with evaluation and version tracking
+- **Help System**: Comprehensive guides and examples
+- **Conversation Persistence**: Session state maintained across interactions
 
 ## 🛠️ How to Use
 
-### **Chat Interface:**
+### **🚀 Getting Started:**
 
 1. **Click example topics** from the sidebar, or
-2. **Type your research request** naturally, like:
+2. **Type your research request** naturally:
    - "Generate a report on UK digital economy strategy"
    - "Research climate change policy and net zero targets"
    - "Analyze NHS digital transformation initiatives"
 
-### **Follow-up Actions:**
+### **💫 Follow-up Magic:**
 
-- "Evaluate this report's quality"
-- "Add more details about implementation"
-- "Expand the funding section"
-- "What are the key challenges?"
+After generating a report, **8 dynamic follow-up questions** appear as clickable buttons:
+- 🔒 "What are the cybersecurity implications?"
+- 📈 "How effective are current policies?"
+- 📝 "Expand the implementation section"
+- 🆕 "Add more recent developments"
+- 👥 "Include more stakeholder perspectives"
+- 🌍 "Compare this to international best practices"
+- 📅 "What are the key milestones and timelines?"
+- 🏢 "Who are the main stakeholders affected?"
 
-### **Quick Actions:**
+**🎆 The Complete Experience:**
+1. **Click** any follow-up question
+2. **Watch** as the system intelligently updates your report
+3. **Receive** automatic AI quality evaluation with detailed scoring
+4. **See** visual markers (🔄 *[UPDATED]*) highlighting changes
+5. **Get** actionable recommendations for further improvements
+
+**✨ Result**: Enhanced reports with professional quality assurance - all in one seamless interaction!**
+
+### **📊 Report Management:**
+
+- **Auto-Evaluation**: Every report receives quality assessment
+- **Version Tracking**: All changes are saved with version history
+- **Professional Format**: Reports include metadata, citations, and proper structure
+- **Organized Storage**: Files saved to `reports/` with versions and metadata
+
+### **🎯 Quick Actions:**
 
 - **📚 Help & Guide**: Get detailed instructions
-- **🔍 Evaluate Last Report**: Assess report quality
-- **🗑️ Clear Conversation**: Start fresh
+- **🔍 Evaluate Last Report**: Re-assess current report quality
+- **🗑️ Clear Conversation**: Start fresh (preserves saved reports)
 
 ## 💡 Example Conversations
 
@@ -243,14 +309,47 @@ The system uses a **4-node LangGraph workflow**:
 ## 📁 Project Structure
 
 ```
-├── app.py              # Complete ChatGPT-like application
-├── pyproject.toml      # Project configuration and dependencies
-├── .env               # API keys (create this)
-├── reports/           # Generated reports (auto-created)
-└── README.md          # This file
+├── app.py                 # Main application with UI and workflow integration
+├── agents.py              # LangGraph agent nodes (safety, research, evaluator, conversation)
+├── workflow.py            # LangGraph workflow definition and routing logic
+├── report_manager.py      # Enhanced report management with versioning
+├── visualize_graph.py     # Workflow visualization tools
+├── pyproject.toml         # Modern project configuration and dependencies
+├── .env                   # API keys (create this file)
+├── graphs/                # Workflow visualizations
+│   ├── workflow_ascii.txt   # ASCII diagram
+│   ├── workflow_diagram.mmd # Mermaid diagram
+│   └── README.md           # Graph documentation
+├── reports/               # Generated reports with full management
+│   ├── report_topic_timestamp.md  # Main report files
+│   ├── metadata/          # Report metadata (JSON)
+│   └── versions/           # Version history backups
+└── README.md              # This comprehensive documentation
 ```
 
-**Modern Python project** using `pyproject.toml` for dependency management and project configuration.
+**🎨 Advanced Architecture**: Multi-agent LangGraph workflow with intelligent routing, comprehensive report management, and professional file organization.
+
+### 📄 **File Organization System**
+
+**Reports Structure:**
+```
+reports/
+├── education_technology_20250916_231100.md     # Main report (latest version)
+├── brexit_impact_20250916_231503.md           # Another report
+├── metadata/                                   # Report metadata
+│   ├── education_technology_20250916_231100.json
+│   └── brexit_impact_20250916_231503.json
+└── versions/                                   # Version history
+    ├── education_technology_20250916_231100_v1.md
+    ├── education_technology_20250916_231100_v2.md
+    └── education_technology_20250916_231100_v3.md
+```
+
+**✨ Every report includes:**
+- **Complete metadata** (word count, sources, timestamps)
+- **Version history** (full audit trail of changes)
+- **Change tracking** (what was modified and when)
+- **Source documentation** (government vs external sources)
 
 ## 🔑 API Keys Required
 
