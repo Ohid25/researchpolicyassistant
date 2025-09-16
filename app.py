@@ -292,6 +292,8 @@ class AgentState(MessagesState):
     # Core research data
     topic: str
     report: str
+    report_id: str  # Add report_id for tracking
+    report_filepath: str  # Add filepath for tracking
     sources: Annotated[List[dict], operator.add]
     evaluation: str
 
@@ -1203,12 +1205,14 @@ What would you like to research today?"""
         try:
             from workflow import invoke_workflow_with_tracing
 
-            # Create initial state for the workflow
+            # Create initial state for the workflow with current app_state context
             initial_state = AgentState(
                 user_input=message,
-                topic="",
-                report="",
-                sources=[],
+                topic=app_state.get("current_topic", ""),  # Pass current topic for context
+                report=app_state.get("current_report", ""),  # Pass current report for updates
+                report_id=app_state.get("current_report_id", ""),  # Pass report ID for updates
+                report_filepath=app_state.get("report_filepath", ""),  # Pass filepath for tracking
+                sources=app_state.get("sources", []),
                 evaluation="",
                 conversation_context="",
                 report_history=[],
@@ -1220,6 +1224,9 @@ What would you like to research today?"""
                 threat_detected=None,
                 messages=[],
             )
+            
+            # Add app_state context information for routing
+            print(f"🔄 DEBUG: Passing to workflow - has_report: {app_state.get('has_generated_report')}, topic: '{app_state.get('current_topic')}', report_id: '{app_state.get('current_report_id')}'")
 
             # Set up configuration for LangSmith tracing
             config = {}
@@ -1241,6 +1248,32 @@ What would you like to research today?"""
             result = invoke_workflow_with_tracing(initial_state, config)
 
             # Extract the final response from the workflow result
+            # Update app_state if we have report/evaluation data
+            if result.get("report"):
+                topic = result.get("topic", message)
+                report_content = result.get("report")
+                
+                print(f"🔄 DEBUG: Updating app_state with topic: '{topic}', report_length: {len(report_content)}")
+                
+                # Update app_state for follow-up questions
+                app_state.update({
+                    "current_report": report_content,
+                    "current_topic": topic,
+                    "has_generated_report": True,
+                    "sources": result.get("sources", []),
+                    "follow_up_questions": self.generate_follow_up_questions(topic, report_content)
+                })
+                
+                # Also update report_id if available from workflow
+                if result.get("report_id"):
+                    app_state["current_report_id"] = result.get("report_id")
+                    print(f"🔄 DEBUG: Set report_id: {result.get('report_id')}")
+                if result.get("report_filepath"):
+                    app_state["report_filepath"] = result.get("report_filepath")
+                    print(f"🔄 DEBUG: Set report_filepath: {result.get('report_filepath')}")
+                
+                print(f"🔄 DEBUG: app_state updated - has_generated_report: {app_state.get('has_generated_report')}, current_topic: '{app_state.get('current_topic')}'")
+            
             # Prioritize actual content (report + evaluation) over status messages
             if result.get("report") and result.get("evaluation"):
                 # Combine the report and evaluation for display
@@ -1577,10 +1610,16 @@ What would you like to research today?"""
 
                 # Update follow-up questions if a report was generated
                 updates = [history, ""]
+                
+                print(f"🔄 DEBUG: Gradio respond - checking app_state:")
+                print(f"   - has_generated_report: {app_state.get('has_generated_report')}")
+                print(f"   - follow_up_questions count: {len(app_state.get('follow_up_questions', []))}")
+                print(f"   - current_topic: '{app_state.get('current_topic')}'")
 
                 if app_state.get("has_generated_report") and app_state.get(
                     "follow_up_questions"
                 ):
+                    print("💫 DEBUG: Showing follow-up questions in UI")
                     # Hide initial suggestions, show follow-up questions
                     updates.extend(
                         [
@@ -1600,6 +1639,7 @@ What would you like to research today?"""
                     for i in range(len(app_state["follow_up_questions"]), 8):
                         updates.append(gr.update(visible=False))
                 else:
+                    print("❌ DEBUG: NOT showing follow-up questions - keeping initial suggestions")
                     # Keep initial suggestions visible
                     updates.extend(
                         [
