@@ -304,6 +304,7 @@ class AgentState(MessagesState):
     # Status tracking
     research_status: str
     evaluation_status: str
+    conversation_status: str  # Add conversation status for routing
     error_message: str
 
     # User interaction

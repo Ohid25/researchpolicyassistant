@@ -549,7 +549,10 @@ def conversation_node(state: AgentState) -> AgentState:
 
 What would you like to research today?"""
 
-            return {"messages": [AIMessage(content=help_message)]}
+            return {
+                "conversation_status": "help_provided",
+                "messages": [AIMessage(content=help_message)]
+            }
         
         # Handle report updates if we have an existing report
         elif has_existing_report:
@@ -642,6 +645,7 @@ CHANGED_SECTIONS: Executive Summary, Policy Implications, Implementation""",
                         "report_filepath": filepath,
                         "topic": current_topic,
                         "report_history": [updated_content],
+                        "conversation_status": "report_updated",  # Signal for routing to evaluation
                         "messages": [
                             AIMessage(
                                 content=f"✅ Report updated to version {new_version}! Updated sections marked with 🔄 *[UPDATED]* in the saved file."
@@ -652,6 +656,7 @@ CHANGED_SECTIONS: Executive Summary, Policy Implications, Implementation""",
                 except Exception as update_error:
                     print(f"❌ Report update failed: {update_error}")
                     return {
+                        "conversation_status": "update_failed",
                         "error_message": f"Report update failed: {str(update_error)}",
                         "messages": [
                             AIMessage(
@@ -664,6 +669,7 @@ CHANGED_SECTIONS: Executive Summary, Policy Implications, Implementation""",
                 print("💬 Processing as analytical question about existing report")
                 # This is an analytical question about the existing report
                 return {
+                    "conversation_status": "analytical_response",
                     "messages": [AIMessage(content=ai_response)]
                 }
         
@@ -693,12 +699,16 @@ To get started:
 
 What would you like to research today?"""
 
-            return {"messages": [AIMessage(content=response)]}
+            return {
+                "conversation_status": "general_chat",
+                "messages": [AIMessage(content=response)]
+            }
 
     except Exception as e:
         error_msg = f"Conversation failed: {str(e)}"
         print(f"Error in conversation_node: {error_msg}")
         return {
+            "conversation_status": "failed",
             "error_message": error_msg,
             "messages": [AIMessage(content=f"❌ Conversation error: {error_msg}")],
         }

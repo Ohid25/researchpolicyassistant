@@ -19,23 +19,22 @@ This folder contains various visualizations of the Policy Advisor Research Assis
 - Includes detailed workflow logic and node descriptions
 - Perfect for terminal viewing and text-based documentation
 
-## Workflow Overview (Auto-Evaluation Model)
+## Workflow Overview
 
-The LangGraph workflow consists of 4 main nodes with automatic chaining:
+The LangGraph workflow consists of 4 main nodes:
 
 1. **SAFETY_CHECK** - Security validation and threat detection
-2. **RESEARCH** - Policy research from .gov.uk and external sources (auto-chains to evaluator)
-3. **EVALUATOR** - AI-powered report quality assessment (automatically triggered after research)
+2. **RESEARCH** - Policy research from .gov.uk and external sources
+3. **EVALUATOR** - AI-powered report quality assessment (uses existing reports)
 4. **CONVERSATION** - Help, updates, and conversational assistance
 
-## Key Behavior: Auto-Evaluation Chain
+## Key Behavior: Evaluator Node
 
-The workflow now features automatic evaluation:
-- **Research Success** → **Automatically triggers Evaluator**
-- **Single user request** → **Report + Quality evaluation response**
-- **No manual evaluation** needed - completely automatic
-- **Fresh report evaluation** within same workflow execution
-- **Simplified user experience** - no separate buttons or commands
+The EVALUATOR node is designed to:
+- Use existing reports from previous research sessions
+- NOT generate new research or reports
+- Provide quality assessment and scoring
+- Trigger only on evaluation-specific keywords
 
 ## Regenerating Files
 
