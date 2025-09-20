@@ -4,6 +4,10 @@
 
 **✨ Modern Python project** with professional dependency management, comprehensive security, and advanced AI features!
 
+## 🏗️ Architecture
+
+![Architecture Diagram](graphs/architecture.png)
+
 ## 🚀 Quick Start
 
 ### 1. Install uv (if you don't have it)
